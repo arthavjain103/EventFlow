@@ -1,0 +1,30 @@
+"""
+Application Configuration
+
+Environment variables and settings using Pydantic BaseSettings.
+"""
+from pydantic_settings import BaseSettings
+
+
+class Settings(BaseSettings):
+    """Application settings loaded from environment variables."""
+    
+    # Database
+    DATABASE_URL: str = "postgresql+asyncpg://eventflow:eventflow_dev_password@127.0.0.1:5433/eventflow_db"
+    
+    # JWT
+    JWT_SECRET_KEY: str = "your-secret-key-change-in-production"
+    JWT_ALGORITHM: str = "HS256"
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = 15
+    
+    # Argon2
+    ARGON2_TIME_COST: int = 3
+    ARGON2_MEMORY_COST: int = 65536
+    ARGON2_PARALLELISM: int = 4
+    
+    class Config:
+        env_file = ".env"
+        case_sensitive = True
+
+
+settings = Settings()
