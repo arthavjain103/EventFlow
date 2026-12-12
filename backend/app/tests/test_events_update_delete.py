@@ -3,9 +3,10 @@ Event Update and Delete Tests
 
 Tests for PUT /api/events/:id and DELETE /api/events/:id endpoints (admin-only).
 """
+from datetime import UTC, datetime, timedelta
+
 import pytest
 from httpx import AsyncClient
-from datetime import datetime, timedelta, timezone
 
 
 class TestEventUpdate:
@@ -24,7 +25,7 @@ class TestEventUpdate:
         - Returns 200 OK
         - Event fields are updated
         """
-        base_date = datetime.now(timezone.utc)
+        base_date = datetime.now(UTC)
         
         # Create event
         create_response = await async_client.post(
@@ -78,7 +79,7 @@ class TestEventUpdate:
         Expected behavior:
         - Returns 403 Forbidden
         """
-        base_date = datetime.now(timezone.utc)
+        base_date = datetime.now(UTC)
         
         # Create event as admin
         create_response = await async_client.post(
@@ -125,7 +126,7 @@ class TestEventUpdate:
         Expected behavior:
         - Returns 404 Not Found
         """
-        base_date = datetime.now(timezone.utc)
+        base_date = datetime.now(UTC)
         
         response = await async_client.put(
             "/api/events/99999",
@@ -155,7 +156,7 @@ class TestEventUpdate:
         Expected behavior:
         - Returns 409 Conflict
         """
-        base_date = datetime.now(timezone.utc)
+        base_date = datetime.now(UTC)
         
         # Create two events
         await async_client.post(
@@ -217,7 +218,7 @@ class TestEventUpdate:
         - Database CHECK constraint should prevent seats_available < 0
         - Returns 400 or 422
         """
-        base_date = datetime.now(timezone.utc)
+        base_date = datetime.now(UTC)
         
         # Create event
         create_response = await async_client.post(
@@ -270,7 +271,7 @@ class TestEventDelete:
         - Event disappears from list/search
         - Event still exists in database with deleted_at set
         """
-        base_date = datetime.now(timezone.utc)
+        base_date = datetime.now(UTC)
         
         # Create event
         create_response = await async_client.post(
@@ -315,7 +316,7 @@ class TestEventDelete:
         Expected behavior:
         - Returns 403 Forbidden
         """
-        base_date = datetime.now(timezone.utc)
+        base_date = datetime.now(UTC)
         
         # Create event as admin
         create_response = await async_client.post(
@@ -373,7 +374,7 @@ class TestEventDelete:
         - First delete succeeds (204)
         - Second delete returns 404
         """
-        base_date = datetime.now(timezone.utc)
+        base_date = datetime.now(UTC)
         
         # Create event
         create_response = await async_client.post(

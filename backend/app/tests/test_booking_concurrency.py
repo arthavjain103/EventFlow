@@ -8,24 +8,25 @@ ensures real concurrent UPDATE competition.
 Marked `integration` — skipped unless Docker is reachable.
 """
 import asyncio
+import contextlib
 import os
+from datetime import UTC, datetime, timedelta
+
 import pytest
 import pytest_asyncio
-from datetime import datetime, timedelta, timezone
-from httpx import AsyncClient, ASGITransport
+from httpx import ASGITransport, AsyncClient
 from sqlalchemy.ext.asyncio import (
-    create_async_engine,
     AsyncSession,
     async_sessionmaker,
+    create_async_engine,
 )
 from sqlalchemy.pool import NullPool
 
-from app.main import app
-from app.models import Base
 from app.core.database import get_db
 from app.core.security import hash_password
+from app.main import app
+from app.models import Base
 from app.repositories.user_repository import UserRepository
-
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -41,7 +42,6 @@ def _pg_url(tc_url: str) -> str:
 
 async def _make_user(session: AsyncSession, email: str, role: str = "user") -> str:
     """Create a user and return a JWT token for them."""
-    from sqlalchemy.ext.asyncio import AsyncSession as _AS
     repo = UserRepository(session)
     await repo.create(
         name=email.split("@")[0],
@@ -51,8 +51,9 @@ async def _make_user(session: AsyncSession, email: str, role: str = "user") -> s
     )
     await session.flush()
 
-    from app.core.security import create_access_token
     from sqlalchemy import select
+
+    from app.core.security import create_access_token
     from app.models.user import User
 
     result = await session.execute(select(User).where(User.email == email))
@@ -68,7 +69,7 @@ async def _create_event(
     ticket_price: int = 1000,
 ) -> int:
     """Create an event and return its ID."""
-    future = (datetime.now(timezone.utc) + timedelta(days=30)).isoformat()
+    future = (datetime.now(UTC) + timedelta(days=30)).isoformat()
     r = await client.post(
         "/api/events",
         headers={"Authorization": f"Bearer {admin_token}"},
@@ -140,21 +141,17 @@ async def pg_engine():
             await conn.run_sync(Base.metadata.create_all)
         yield engine
     finally:
+        # Teardown is best-effort by design: suppressing errors here must
+        # never mask a test result or skip the container stop() below.
         if engine is not None:
-            try:
+            with contextlib.suppress(Exception):
                 async with engine.begin() as conn:
                     await conn.run_sync(Base.metadata.drop_all)
-            except Exception:
-                pass  # container removal below is the real cleanup
-            try:
+            with contextlib.suppress(Exception):
                 await engine.dispose()
-            except Exception:
-                pass
         if getattr(pg, "_container", None) is not None:
-            try:
+            with contextlib.suppress(Exception):  # already removed, or never started
                 pg.stop()
-            except Exception:
-                pass  # already removed, or never started successfully
 
 
 @pytest_asyncio.fixture

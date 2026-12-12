@@ -3,18 +3,18 @@ Shared Dependencies
 
 Common FastAPI dependencies for authentication and authorization.
 """
-from typing import Optional
-from fastapi import Depends, HTTPException, status, Header
+
+from fastapi import Depends, Header, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
 from app.core.security import decode_access_token
-from app.services.auth_service import AuthService
 from app.models.user import User
+from app.services.auth_service import AuthService
 
 
 async def get_current_user(
-    authorization: Optional[str] = Header(None),
+    authorization: str | None = Header(None),
     db: AsyncSession = Depends(get_db)
 ) -> User:
     """

@@ -67,6 +67,7 @@ frontend/dist/
 frontend/build/
 frontend/.next/
 frontend/.cache/
+backend/.env
 
 # OS
 Thumbs.db

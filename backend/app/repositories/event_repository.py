@@ -3,9 +3,9 @@ Event Repository
 
 Data access layer for event operations.
 """
-from typing import Optional
-from datetime import datetime, date, timezone
-from sqlalchemy import select, func, or_, and_, update
+from datetime import UTC, date, datetime
+
+from sqlalchemy import and_, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.sql import Select
 
@@ -27,7 +27,7 @@ class EventRepository:
         """
         return select(Event).where(
             and_(
-                Event.starts_at > datetime.now(timezone.utc),
+                Event.starts_at > datetime.now(UTC),
                 Event.deleted_at.is_(None)
             )
         )
@@ -41,8 +41,8 @@ class EventRepository:
         starts_at: datetime,
         ticket_price: int,
         seats_available: int,
-        description: Optional[str] = None,
-        image_url: Optional[str] = None
+        description: str | None = None,
+        image_url: str | None = None
     ) -> Event:
         """
         Create a new event.
@@ -75,7 +75,7 @@ class EventRepository:
         await self.db.refresh(event)
         return event
     
-    async def get_by_event_code(self, event_code: str) -> Optional[Event]:
+    async def get_by_event_code(self, event_code: str) -> Event | None:
         """
         Get event by event code.
         
@@ -90,7 +90,7 @@ class EventRepository:
         )
         return result.scalar_one_or_none()
     
-    async def get_by_id(self, event_id: int, include_deleted: bool = False) -> Optional[Event]:
+    async def get_by_id(self, event_id: int, include_deleted: bool = False) -> Event | None:
         """
         Get event by ID.
         
@@ -136,13 +136,13 @@ class EventRepository:
     
     async def search_events(
         self,
-        q: Optional[str] = None,
-        venue: Optional[str] = None,
-        category: Optional[str] = None,
-        start_date: Optional[date] = None,
-        end_date: Optional[date] = None,
-        min_price: Optional[int] = None,
-        max_price: Optional[int] = None,
+        q: str | None = None,
+        venue: str | None = None,
+        category: str | None = None,
+        start_date: date | None = None,
+        end_date: date | None = None,
+        min_price: int | None = None,
+        max_price: int | None = None,
         limit: int = 50,
         offset: int = 0
     ) -> list[Event]:
@@ -207,9 +207,9 @@ class EventRepository:
         starts_at: datetime,
         ticket_price: int,
         seats_available: int,
-        description: Optional[str] = None,
-        image_url: Optional[str] = None
-    ) -> Optional[Event]:
+        description: str | None = None,
+        image_url: str | None = None
+    ) -> Event | None:
         """
         Update an event.
         
@@ -258,7 +258,7 @@ class EventRepository:
         if not event:
             return False
         
-        event.deleted_at = datetime.now(timezone.utc)
+        event.deleted_at = datetime.now(UTC)
         await self.db.flush()
         return True
     
@@ -267,7 +267,7 @@ class EventRepository:
         event_id: int,
         tickets: int,
         check_not_started: bool = False
-    ) -> Optional[Event]:
+    ) -> Event | None:
         """
         Atomically decrement seats_available.
 
@@ -305,7 +305,7 @@ class EventRepository:
             await self.db.refresh(event)
         return event
 
-    async def increment_seats_atomic(self, event_id: int, seats: int) -> Optional[Event]:
+    async def increment_seats_atomic(self, event_id: int, seats: int) -> Event | None:
         """
         Atomically increment seats_available by `seats`.
 

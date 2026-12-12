@@ -1,0 +1,14 @@
+# Ruff configuration for the EventFlow backend.
+# CI runs `ruff check .` from this directory (see ../.github/workflows/ci.yml).
+
+[tool.ruff.lint]
+ignore = [
+    # B008 (function-call-in-parameter-default): FastAPI dependency
+    # injection is *defined* by calls in parameter defaults —
+    # `db: AsyncSession = Depends(get_db)`,
+    # `limit: int = Query(50, ge=1, le=100)`, `Header(None)`, etc.
+    # FastAPI evaluates these once at route registration, not per
+    # request, so the bugbear mutable-default hazard does not apply.
+    # This is the idiomatic FastAPI pattern used throughout the routers.
+    "B008",
+]

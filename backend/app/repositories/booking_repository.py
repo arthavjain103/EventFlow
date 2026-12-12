@@ -3,9 +3,9 @@ Booking Repository
 
 Data access layer for booking operations.
 """
-from typing import Optional
-from datetime import datetime, timezone
-from sqlalchemy import select, update, and_, func, or_
+from datetime import UTC, datetime
+
+from sqlalchemy import and_, func, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.booking import Booking
@@ -39,7 +39,7 @@ class BookingRepository:
         await self.db.refresh(booking)
         return booking
 
-    async def get_by_id(self, booking_id: int) -> Optional[Booking]:
+    async def get_by_id(self, booking_id: int) -> Booking | None:
         """Get a booking by primary key."""
         result = await self.db.execute(
             select(Booking).where(Booking.id == booking_id)
@@ -57,8 +57,8 @@ class BookingRepository:
 
     async def list_all_admin(
         self,
-        search: Optional[str] = None,
-        status_filter: Optional[str] = None,
+        search: str | None = None,
+        status_filter: str | None = None,
         limit: int = 50,
         offset: int = 0,
     ) -> tuple[list[tuple[Booking, str, str]], int]:
@@ -105,7 +105,7 @@ class BookingRepository:
         rows = [(booking, email, name) for booking, email, name in result.all()]
         return rows, total
 
-    async def cancel_atomic(self, booking_id: int) -> Optional[Booking]:
+    async def cancel_atomic(self, booking_id: int) -> Booking | None:
         """
         Atomically flip status to 'cancelled'.
 
@@ -125,7 +125,7 @@ class BookingRepository:
             )
             .values(
                 status="cancelled",
-                cancelled_at=datetime.now(timezone.utc),
+                cancelled_at=datetime.now(UTC),
             )
             .returning(Booking)
         )

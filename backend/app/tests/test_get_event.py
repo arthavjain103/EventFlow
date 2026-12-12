@@ -1,8 +1,9 @@
 """
 Tests for GET /api/events/:id endpoint
 """
+from datetime import UTC, datetime, timedelta
+
 import pytest
-from datetime import datetime, timedelta, timezone
 from httpx import AsyncClient
 
 
@@ -15,7 +16,7 @@ class TestGetEventById:
     ):
         """Public endpoint should return event details"""
         # Create event
-        base_date = datetime.now(timezone.utc)
+        base_date = datetime.now(UTC)
         create_response = await async_client.post(
             "/api/events",
             headers={"Authorization": f"Bearer {admin_token}"},
@@ -61,7 +62,7 @@ class TestGetEventById:
     ):
         """Soft-deleted events should not be accessible"""
         # Create event
-        base_date = datetime.now(timezone.utc)
+        base_date = datetime.now(UTC)
         create_response = await async_client.post(
             "/api/events",
             headers={"Authorization": f"Bearer {admin_token}"},

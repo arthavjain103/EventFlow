@@ -2,13 +2,14 @@
 Tests for POST /api/bookings/:id/cancel (Booking owner).
 """
 import asyncio
+from datetime import UTC, datetime, timedelta
+
 import pytest
 from httpx import AsyncClient
-from datetime import datetime, timedelta, timezone
 
 
 async def _make_event(client, admin_token, code, seats=20, days_ahead=10):
-    base = datetime.now(timezone.utc)
+    base = datetime.now(UTC)
     r = await client.post(
         "/api/events",
         headers={"Authorization": f"Bearer {admin_token}"},
@@ -146,7 +147,7 @@ class TestBookingCancel:
         # Backdate starts_at to the past
         await db_session.execute(
             text("UPDATE events SET starts_at = :past WHERE id = :id"),
-            {"past": (datetime.now(timezone.utc) - timedelta(hours=1)).isoformat(), "id": event_id},
+            {"past": (datetime.now(UTC) - timedelta(hours=1)).isoformat(), "id": event_id},
         )
         await db_session.commit()
 

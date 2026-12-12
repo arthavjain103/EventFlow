@@ -3,17 +3,17 @@ Events Router
 
 API endpoints for event management.
 """
-from typing import Optional
 from datetime import date
-from fastapi import APIRouter, Depends, status, Query
+
+from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
-from app.schemas.event import EventCreateRequest, EventResponse
-from app.schemas.booking import BookingCreateRequest, BookingResponse, AddSeatsRequest
-from app.services.event_service import EventService
-from app.dependencies import require_admin, get_current_user
+from app.dependencies import get_current_user, require_admin
 from app.models.user import User
+from app.schemas.booking import AddSeatsRequest, BookingCreateRequest, BookingResponse
+from app.schemas.event import EventCreateRequest, EventResponse
+from app.services.event_service import EventService
 
 router = APIRouter(prefix="/api/events", tags=["events"])
 
@@ -91,13 +91,13 @@ async def list_events(
 # Starlette matches "search" as event_id and returns 422.
 @router.get("/search", response_model=list[EventResponse])
 async def search_events(
-    q: Optional[str] = Query(None, description="Search query for event name"),
-    venue: Optional[str] = Query(None, description="Venue filter"),
-    category: Optional[str] = Query(None, description="Category filter"),
-    start_date: Optional[date] = Query(None, description="Minimum event start date"),
-    end_date: Optional[date] = Query(None, description="Maximum event start date"),
-    min_price: Optional[int] = Query(None, description="Minimum ticket price in paise", ge=0),
-    max_price: Optional[int] = Query(None, description="Maximum ticket price in paise", ge=0),
+    q: str | None = Query(None, description="Search query for event name"),
+    venue: str | None = Query(None, description="Venue filter"),
+    category: str | None = Query(None, description="Category filter"),
+    start_date: date | None = Query(None, description="Minimum event start date"),
+    end_date: date | None = Query(None, description="Maximum event start date"),
+    min_price: int | None = Query(None, description="Minimum ticket price in paise", ge=0),
+    max_price: int | None = Query(None, description="Maximum ticket price in paise", ge=0),
     limit: int = Query(50, ge=1, le=100),
     offset: int = Query(0, ge=0),
     db: AsyncSession = Depends(get_db)

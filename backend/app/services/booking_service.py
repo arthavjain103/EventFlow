@@ -3,13 +3,14 @@ Booking Service
 
 Business logic for booking management (listing, cancellation).
 """
-from datetime import datetime, timezone
+from datetime import UTC, datetime
+
 from fastapi import HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.models.booking import Booking
 from app.repositories.booking_repository import BookingRepository
 from app.repositories.event_repository import EventRepository
-from app.models.booking import Booking
 
 
 class BookingService:
@@ -90,8 +91,8 @@ class BookingService:
         if event is not None:
             starts_at = event.starts_at
             if starts_at.tzinfo is None:
-                starts_at = starts_at.replace(tzinfo=timezone.utc)
-            if starts_at <= datetime.now(timezone.utc):
+                starts_at = starts_at.replace(tzinfo=UTC)
+            if starts_at <= datetime.now(UTC):
                 raise HTTPException(
                     status_code=status.HTTP_400_BAD_REQUEST,
                     detail={

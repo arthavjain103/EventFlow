@@ -3,8 +3,8 @@ Event Schemas
 
 Pydantic models for event requests and responses.
 """
-from datetime import datetime, timezone
-from typing import Optional
+from datetime import UTC, datetime
+
 from pydantic import BaseModel, Field, field_validator
 
 
@@ -15,8 +15,8 @@ class EventCreateRequest(BaseModel):
     name: str = Field(..., min_length=1, max_length=200)
     venue: str = Field(..., min_length=1, max_length=200)
     category: str = Field(..., min_length=1, max_length=50)
-    description: Optional[str] = Field(default=None, max_length=5000)
-    image_url: Optional[str] = Field(default=None, max_length=500)
+    description: str | None = Field(default=None, max_length=5000)
+    image_url: str | None = Field(default=None, max_length=500)
     starts_at: datetime
     ticket_price: int = Field(..., ge=0)
     seats_available: int = Field(..., ge=0)
@@ -29,9 +29,9 @@ class EventCreateRequest(BaseModel):
         """
         # Make timezone-aware if naive
         if v.tzinfo is None:
-            v = v.replace(tzinfo=timezone.utc)
+            v = v.replace(tzinfo=UTC)
         
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         if v <= now:
             raise ValueError("Event start time must be in the future")
         return v
@@ -45,8 +45,8 @@ class EventResponse(BaseModel):
     name: str
     venue: str
     category: str
-    description: Optional[str] = None
-    image_url: Optional[str] = None
+    description: str | None = None
+    image_url: str | None = None
     starts_at: datetime
     ticket_price: int
     seats_available: int

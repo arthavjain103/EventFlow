@@ -3,9 +3,9 @@ Event Model
 
 SQLAlchemy ORM model for events table.
 """
-from datetime import datetime, timezone
-from typing import Optional
-from sqlalchemy import String, Integer, DateTime, Text, CheckConstraint
+from datetime import UTC, datetime
+
+from sqlalchemy import CheckConstraint, DateTime, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.user import Base
@@ -24,17 +24,17 @@ class Event(Base):
     name: Mapped[str] = mapped_column(String(200), nullable=False)
     venue: Mapped[str] = mapped_column(String(200), nullable=False)
     category: Mapped[str] = mapped_column(String(50), nullable=False)
-    description: Mapped[Optional[str]] = mapped_column(Text, nullable=True, default=None)
-    image_url: Mapped[Optional[str]] = mapped_column(String(500), nullable=True, default=None)
+    description: Mapped[str | None] = mapped_column(Text, nullable=True, default=None)
+    image_url: Mapped[str | None] = mapped_column(String(500), nullable=True, default=None)
     starts_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     ticket_price: Mapped[int] = mapped_column(Integer, nullable=False)
     seats_available: Mapped[int] = mapped_column(Integer, nullable=False)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), 
         nullable=False, 
-        default=lambda: datetime.now(timezone.utc)
+        default=lambda: datetime.now(UTC)
     )
-    deleted_at: Mapped[Optional[datetime]] = mapped_column(
+    deleted_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True),
         nullable=True,
         default=None

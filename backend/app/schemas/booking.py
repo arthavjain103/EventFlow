@@ -4,7 +4,7 @@ Booking Schemas
 Pydantic models for booking requests and responses.
 """
 from datetime import datetime
-from typing import Optional
+
 from pydantic import BaseModel, Field
 
 
@@ -30,7 +30,7 @@ class BookingResponse(BaseModel):
     total_price: int
     status: str
     booked_at: datetime
-    cancelled_at: Optional[datetime] = None
+    cancelled_at: datetime | None = None
     
     class Config:
         from_attributes = True
@@ -48,7 +48,7 @@ class AdminBookingResponse(BaseModel):
     total_price: int
     status: str
     booked_at: datetime
-    cancelled_at: Optional[datetime] = None
+    cancelled_at: datetime | None = None
 
 
 class AdminBookingsPage(BaseModel):

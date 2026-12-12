@@ -3,15 +3,15 @@ Event Service
 
 Business logic for event management.
 """
-from datetime import datetime, date, timezone
-from typing import Optional
+from datetime import UTC, date, datetime
+
 from fastapi import HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.repositories.event_repository import EventRepository
-from app.repositories.booking_repository import BookingRepository
-from app.models.event import Event
 from app.models.booking import Booking
+from app.models.event import Event
+from app.repositories.booking_repository import BookingRepository
+from app.repositories.event_repository import EventRepository
 
 
 class EventService:
@@ -31,8 +31,8 @@ class EventService:
         starts_at: datetime,
         ticket_price: int,
         seats_available: int,
-        description: Optional[str] = None,
-        image_url: Optional[str] = None
+        description: str | None = None,
+        image_url: str | None = None
     ) -> Event:
         """
         Create a new event.
@@ -128,13 +128,13 @@ class EventService:
     
     async def search_events(
         self,
-        q: Optional[str] = None,
-        venue: Optional[str] = None,
-        category: Optional[str] = None,
-        start_date: Optional[date] = None,
-        end_date: Optional[date] = None,
-        min_price: Optional[int] = None,
-        max_price: Optional[int] = None,
+        q: str | None = None,
+        venue: str | None = None,
+        category: str | None = None,
+        start_date: date | None = None,
+        end_date: date | None = None,
+        min_price: int | None = None,
+        max_price: int | None = None,
         limit: int = 50,
         offset: int = 0
     ) -> list[Event]:
@@ -195,8 +195,8 @@ class EventService:
         starts_at: datetime,
         ticket_price: int,
         seats_available: int,
-        description: Optional[str] = None,
-        image_url: Optional[str] = None
+        description: str | None = None,
+        image_url: str | None = None
     ) -> Event:
         """
         Update an event.
@@ -355,10 +355,10 @@ class EventService:
         # Normalize timezone
         starts_at = event.starts_at
         if starts_at.tzinfo is None:
-            starts_at = starts_at.replace(tzinfo=timezone.utc)
+            starts_at = starts_at.replace(tzinfo=UTC)
         
         # Check if event has started
-        if starts_at <= datetime.now(timezone.utc):
+        if starts_at <= datetime.now(UTC):
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail={

@@ -1,14 +1,14 @@
 """
 Tests for POST /api/events/:id/add-seats (Admin).
 """
-import asyncio
+from datetime import UTC, datetime, timedelta
+
 import pytest
 from httpx import AsyncClient
-from datetime import datetime, timedelta, timezone
 
 
 async def _make_event(client, admin_token, code, seats=10):
-    base = datetime.now(timezone.utc)
+    base = datetime.now(UTC)
     r = await client.post(
         "/api/events",
         headers={"Authorization": f"Bearer {admin_token}"},

@@ -3,9 +3,10 @@ Event Listing Tests
 
 Tests for GET /api/events endpoint (public event listing).
 """
+from datetime import UTC, datetime, timedelta
+
 import pytest
 from httpx import AsyncClient
-from datetime import datetime, timedelta, timezone
 
 
 class TestEventListing:
@@ -20,7 +21,7 @@ class TestEventListing:
         - Returns 200 OK without authentication
         """
         # Create a future event as admin
-        future_date = (datetime.now(timezone.utc) + timedelta(days=30)).isoformat()
+        future_date = (datetime.now(UTC) + timedelta(days=30)).isoformat()
         await async_client.post(
             "/api/events",
             headers={"Authorization": f"Bearer {admin_token}"},
@@ -58,7 +59,7 @@ class TestEventListing:
         """
         # This would require manually setting a past event in DB
         # For now we'll test that future events appear
-        future_date = (datetime.now(timezone.utc) + timedelta(days=30)).isoformat()
+        future_date = (datetime.now(UTC) + timedelta(days=30)).isoformat()
         
         response = await async_client.post(
             "/api/events",
@@ -98,7 +99,7 @@ class TestEventListing:
         - Events returned in chronological order
         """
         # Create three events with different start dates
-        base_date = datetime.now(timezone.utc)
+        base_date = datetime.now(UTC)
         
         event1_date = (base_date + timedelta(days=50)).isoformat()
         event2_date = (base_date + timedelta(days=10)).isoformat()
@@ -175,7 +176,7 @@ class TestEventListing:
         - Default limit should be reasonable
         """
         # Create multiple events
-        base_date = datetime.now(timezone.utc)
+        base_date = datetime.now(UTC)
         for i in range(5):
             future_date = (base_date + timedelta(days=10 + i)).isoformat()
             await async_client.post(
@@ -215,7 +216,7 @@ class TestEventListing:
         - offset parameter skips first N results
         """
         # Create events
-        base_date = datetime.now(timezone.utc)
+        base_date = datetime.now(UTC)
         for i in range(5):
             future_date = (base_date + timedelta(days=20 + i)).isoformat()
             await async_client.post(

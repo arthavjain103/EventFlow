@@ -1,9 +1,10 @@
 """
 Tests for GET /api/bookings/me (Authenticated).
 """
+from datetime import UTC, datetime, timedelta
+
 import pytest
 from httpx import AsyncClient
-from datetime import datetime, timedelta, timezone
 
 
 class TestMyBookings:
@@ -13,7 +14,7 @@ class TestMyBookings:
         self, async_client: AsyncClient, admin_token: str, user_token: str
     ):
         """Caller only sees their own bookings, never another user's."""
-        base = datetime.now(timezone.utc)
+        base = datetime.now(UTC)
         # Create event
         r = await async_client.post(
             "/api/events",
@@ -59,7 +60,7 @@ class TestMyBookings:
         self, async_client: AsyncClient, admin_token: str, user_token: str
     ):
         """Admin's bookings are invisible to a normal user."""
-        base = datetime.now(timezone.utc)
+        base = datetime.now(UTC)
         r = await async_client.post(
             "/api/events",
             headers={"Authorization": f"Bearer {admin_token}"},
@@ -95,7 +96,7 @@ class TestMyBookings:
         self, async_client: AsyncClient, admin_token: str, user_token: str
     ):
         """Cancelled bookings appear with status='cancelled'."""
-        base = datetime.now(timezone.utc)
+        base = datetime.now(UTC)
         r = await async_client.post(
             "/api/events",
             headers={"Authorization": f"Bearer {admin_token}"},
@@ -139,7 +140,7 @@ class TestMyBookings:
         self, async_client: AsyncClient, admin_token: str, user_token: str
     ):
         """Bookings are returned newest first (by booked_at desc)."""
-        base = datetime.now(timezone.utc)
+        base = datetime.now(UTC)
         # Create two events
         for code, offset in [("MY-BK-ORD-A", 10), ("MY-BK-ORD-B", 20)]:
             await async_client.post(

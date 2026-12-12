@@ -13,17 +13,16 @@ Run from the backend directory (Postgres must be up, e.g. `docker compose up -d`
 """
 import asyncio
 import sys
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from sqlalchemy import select
 
-from app.core.database import AsyncSessionLocal
+from app.core.database import AsyncSessionLocal, engine
 from app.core.security import hash_password
 from app.models import Base
-from app.core.database import engine
 from app.models.booking import Booking
 from app.models.event import Event
 from app.models.user import User
@@ -40,7 +39,7 @@ IMG = {
 
 
 def future(days: int, hour: int = 19) -> datetime:
-    base = datetime.now(timezone.utc) + timedelta(days=days)
+    base = datetime.now(UTC) + timedelta(days=days)
     return base.replace(hour=hour, minute=0, second=0, microsecond=0)
 
 
@@ -127,8 +126,8 @@ async def main() -> None:
                 tickets=tickets,
                 total_price=event.ticket_price * tickets,
                 status=status,
-                booked_at=datetime.now(timezone.utc) - timedelta(days=1),
-                cancelled_at=datetime.now(timezone.utc) if status == "cancelled" else None,
+                booked_at=datetime.now(UTC) - timedelta(days=1),
+                cancelled_at=datetime.now(UTC) if status == "cancelled" else None,
             )
             session.add(booking)
             print(f"created booking user={user.email} event={code} tickets={tickets} status={status}")

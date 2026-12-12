@@ -6,9 +6,9 @@ Business logic for user authentication and registration.
 from fastapi import HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.security import hash_password, verify_password, create_access_token
-from app.repositories.user_repository import UserRepository
+from app.core.security import create_access_token, hash_password, verify_password
 from app.models.user import User
+from app.repositories.user_repository import UserRepository
 
 # Dummy hash for timing attack prevention
 # Pre-generated valid Argon2 hash to ensure constant-time behavior

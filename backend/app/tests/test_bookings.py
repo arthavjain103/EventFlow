@@ -3,9 +3,10 @@ Booking Tests
 
 Tests for POST /api/events/:id/book endpoint (authenticated users).
 """
+from datetime import UTC, datetime, timedelta
+
 import pytest
 from httpx import AsyncClient
-from datetime import datetime, timedelta, timezone
 
 
 class TestBookingValidation:
@@ -24,7 +25,7 @@ class TestBookingValidation:
         Expected behavior:
         - Returns 422 Unprocessable Entity
         """
-        base_date = datetime.now(timezone.utc)
+        base_date = datetime.now(UTC)
         
         # Create event
         create_response = await async_client.post(
@@ -64,7 +65,7 @@ class TestBookingValidation:
         Expected behavior:
         - Returns 422 Unprocessable Entity
         """
-        base_date = datetime.now(timezone.utc)
+        base_date = datetime.now(UTC)
         
         # Create event
         create_response = await async_client.post(
@@ -103,7 +104,7 @@ class TestBookingValidation:
         Expected behavior:
         - Returns 401 Unauthorized
         """
-        base_date = datetime.now(timezone.utc)
+        base_date = datetime.now(UTC)
         
         # Create event
         create_response = await async_client.post(
@@ -162,7 +163,7 @@ class TestBookingValidation:
         Expected behavior:
         - Returns 404 Not Found (soft-deleted events not bookable)
         """
-        base_date = datetime.now(timezone.utc)
+        base_date = datetime.now(UTC)
         
         # Create and delete event
         create_response = await async_client.post(
@@ -212,7 +213,6 @@ class TestBookingValidation:
         # This test requires manually creating a past event in DB
         # For now, we'll skip the actual implementation
         # In practice, you'd need to bypass validation and set starts_at in past
-        pass
 
     @pytest.mark.asyncio
     async def test_book_more_than_available_returns_409(
@@ -228,7 +228,7 @@ class TestBookingValidation:
         - Returns 409 Conflict
         - Atomic operation prevents overselling
         """
-        base_date = datetime.now(timezone.utc)
+        base_date = datetime.now(UTC)
         
         # Create event with limited seats
         create_response = await async_client.post(
@@ -271,7 +271,7 @@ class TestBookingValidation:
         - seats_available is reduced
         - total_price stored at booking time
         """
-        base_date = datetime.now(timezone.utc)
+        base_date = datetime.now(UTC)
         
         # Create event
         create_response = await async_client.post(
@@ -329,7 +329,7 @@ class TestBookingValidation:
         """
         import asyncio
         
-        base_date = datetime.now(timezone.utc)
+        base_date = datetime.now(UTC)
         
         # Create event with 5 seats
         create_response = await async_client.post(

@@ -3,8 +3,8 @@ User Repository
 
 Data access layer for user operations.
 """
-from typing import Optional
-from sqlalchemy import select, func
+
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.user import User
@@ -40,7 +40,7 @@ class UserRepository:
         await self.db.refresh(user)
         return user
     
-    async def get_by_email(self, email: str) -> Optional[User]:
+    async def get_by_email(self, email: str) -> User | None:
         """
         Get user by email (case-insensitive).
         
@@ -55,7 +55,7 @@ class UserRepository:
         )
         return result.scalar_one_or_none()
     
-    async def get_by_id(self, user_id: int) -> Optional[User]:
+    async def get_by_id(self, user_id: int) -> User | None:
         """
         Get user by ID.
         

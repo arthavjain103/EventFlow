@@ -6,14 +6,13 @@ Provides:
 - In-memory SQLite database for tests (Testcontainers requires Docker)
 - Database session fixtures
 """
-import pytest
 import pytest_asyncio
-from httpx import AsyncClient, ASGITransport
-from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
+from httpx import ASGITransport, AsyncClient
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
+from app.core.database import get_db
 from app.main import app
 from app.models import Base
-from app.core.database import get_db
 
 
 @pytest_asyncio.fixture(scope="function")
@@ -107,8 +106,8 @@ async def admin_token(async_client, db_session):
     """
     Create an admin user and return their JWT token.
     """
-    from app.repositories.user_repository import UserRepository
     from app.core.security import hash_password
+    from app.repositories.user_repository import UserRepository
     
     # Create admin user directly in database (bypass registration which defaults to 'user' role)
     user_repo = UserRepository(db_session)

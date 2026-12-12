@@ -3,14 +3,14 @@ User Model
 
 SQLAlchemy ORM model for users table.
 """
-from datetime import datetime, timezone
-from sqlalchemy import String, DateTime, CheckConstraint
+from datetime import UTC, datetime
+
+from sqlalchemy import CheckConstraint, DateTime, String
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 
 class Base(DeclarativeBase):
     """Base class for all models."""
-    pass
 
 
 class User(Base):
@@ -29,7 +29,7 @@ class User(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), 
         nullable=False, 
-        default=lambda: datetime.now(timezone.utc)
+        default=lambda: datetime.now(UTC)
     )
     
     __table_args__ = (

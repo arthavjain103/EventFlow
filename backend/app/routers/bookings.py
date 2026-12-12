@@ -3,16 +3,15 @@ Bookings Router
 
 API endpoints for booking management.
 """
-from typing import Optional
 
-from fastapi import APIRouter, Depends, Query, status
+from fastapi import APIRouter, Depends, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
-from app.schemas.booking import AdminBookingResponse, AdminBookingsPage, BookingResponse
-from app.services.booking_service import BookingService
 from app.dependencies import get_current_user, require_admin
 from app.models.user import User
+from app.schemas.booking import AdminBookingResponse, AdminBookingsPage, BookingResponse
+from app.services.booking_service import BookingService
 
 router = APIRouter(prefix="/api/bookings", tags=["bookings"])
 
@@ -21,8 +20,8 @@ router = APIRouter(prefix="/api/bookings", tags=["bookings"])
 async def all_bookings_admin(
     db: AsyncSession = Depends(get_db),
     admin_user: User = Depends(require_admin),
-    search: Optional[str] = Query(None, description="Match user email or event name"),
-    status_filter: Optional[str] = Query(None, alias="status", description="confirmed | cancelled"),
+    search: str | None = Query(None, description="Match user email or event name"),
+    status_filter: str | None = Query(None, alias="status", description="confirmed | cancelled"),
     limit: int = Query(50, ge=1, le=100),
     offset: int = Query(0, ge=0),
 ) -> AdminBookingsPage:

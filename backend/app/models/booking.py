@@ -3,9 +3,16 @@ Booking Model
 
 SQLAlchemy ORM model for bookings table.
 """
-from datetime import datetime, timezone
-from typing import Optional
-from sqlalchemy import String, Integer, BigInteger, DateTime, CheckConstraint, ForeignKey
+from datetime import UTC, datetime
+
+from sqlalchemy import (
+    BigInteger,
+    CheckConstraint,
+    DateTime,
+    ForeignKey,
+    Integer,
+    String,
+)
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.user import Base
@@ -28,9 +35,9 @@ class Booking(Base):
     booked_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
-        default=lambda: datetime.now(timezone.utc)
+        default=lambda: datetime.now(UTC)
     )
-    cancelled_at: Mapped[Optional[datetime]] = mapped_column(
+    cancelled_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True),
         nullable=True,
         default=None

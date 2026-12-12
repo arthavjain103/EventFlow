@@ -5,6 +5,7 @@ Pydantic models for authentication requests and responses.
 """
 import re
 from datetime import datetime
+
 from pydantic import BaseModel, EmailStr, Field, field_validator
 
 

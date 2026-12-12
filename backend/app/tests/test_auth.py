@@ -4,10 +4,11 @@ Authentication Tests (Registration and Login)
 Tests for POST /api/auth/register and POST /api/auth/login endpoints
 following security best practices.
 """
+from datetime import UTC, datetime, timedelta
+
+import jwt
 import pytest
 from httpx import AsyncClient
-import jwt
-from datetime import datetime, timedelta
 
 from app.core.config import settings
 
@@ -319,7 +320,7 @@ class TestUserLogin:
         
         # Verify expiration is in the future
         exp_timestamp = decoded["exp"]
-        assert exp_timestamp > datetime.utcnow().timestamp()
+        assert exp_timestamp > datetime.now(UTC).timestamp()
 
     @pytest.mark.asyncio
     async def test_login_wrong_password_returns_401(self, async_client: AsyncClient):
@@ -514,7 +515,7 @@ class TestGetCurrentUser:
         expired_payload = {
             "sub": "1",
             "role": "user",
-            "exp": datetime.utcnow() - timedelta(minutes=1)  # Expired 1 minute ago
+            "exp": datetime.now(UTC) - timedelta(minutes=1)  # Expired 1 minute ago
         }
         expired_token = jwt.encode(
             expired_payload,

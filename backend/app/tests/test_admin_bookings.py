@@ -4,9 +4,10 @@ Admin Bookings Tests — GET /api/bookings (admin-only list with filters).
 Covers: admin can list all bookings with owner email + event name,
 non-admin is forbidden, search/status filters, and limit/offset pagination.
 """
+from datetime import UTC, datetime, timedelta
+
 import pytest
 from httpx import AsyncClient
-from datetime import datetime, timedelta, timezone
 
 
 async def _make_event(async_client: AsyncClient, admin_token: str, code: str, name: str) -> int:
@@ -18,7 +19,7 @@ async def _make_event(async_client: AsyncClient, admin_token: str, code: str, na
             "name": name,
             "venue": "Venue",
             "category": "Concerts",
-            "starts_at": (datetime.now(timezone.utc) + timedelta(days=10)).isoformat(),
+            "starts_at": (datetime.now(UTC) + timedelta(days=10)).isoformat(),
             "ticket_price": 1000,
             "seats_available": 100,
         },

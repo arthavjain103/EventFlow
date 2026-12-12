@@ -3,9 +3,10 @@ Event Management Tests
 
 Tests for POST /api/events endpoint (admin-only event creation).
 """
+from datetime import UTC, datetime, timedelta
+
 import pytest
 from httpx import AsyncClient
-from datetime import datetime, timedelta
 
 
 class TestEventCreation:
@@ -22,7 +23,7 @@ class TestEventCreation:
         - Response includes all event fields
         - starts_at must be in the future
         """
-        future_date = (datetime.utcnow() + timedelta(days=30)).isoformat()
+        future_date = (datetime.now(UTC) + timedelta(days=30)).isoformat()
         
         response = await async_client.post(
             "/api/events",
@@ -63,7 +64,7 @@ class TestEventCreation:
         - Returns 403 Forbidden
         - Error indicates insufficient permissions
         """
-        future_date = (datetime.utcnow() + timedelta(days=30)).isoformat()
+        future_date = (datetime.now(UTC) + timedelta(days=30)).isoformat()
         
         response = await async_client.post(
             "/api/events",
@@ -93,7 +94,7 @@ class TestEventCreation:
         Expected behavior:
         - Returns 401 Unauthorized
         """
-        future_date = (datetime.utcnow() + timedelta(days=30)).isoformat()
+        future_date = (datetime.now(UTC) + timedelta(days=30)).isoformat()
         
         response = await async_client.post(
             "/api/events",
@@ -124,7 +125,7 @@ class TestEventCreation:
         - Second creation with same event_code fails (409)
         - Error message indicates duplicate event_code
         """
-        future_date = (datetime.utcnow() + timedelta(days=30)).isoformat()
+        future_date = (datetime.now(UTC) + timedelta(days=30)).isoformat()
         
         event_data = {
             "event_code": "UNIQUE-EVENT-CODE",
@@ -172,7 +173,7 @@ class TestEventCreation:
         - Returns 422 Unprocessable Entity
         - Error indicates price must be non-negative
         """
-        future_date = (datetime.utcnow() + timedelta(days=30)).isoformat()
+        future_date = (datetime.now(UTC) + timedelta(days=30)).isoformat()
         
         response = await async_client.post(
             "/api/events",
@@ -207,7 +208,7 @@ class TestEventCreation:
         - Returns 422 Unprocessable Entity
         - Error indicates seats_available must be non-negative
         """
-        future_date = (datetime.utcnow() + timedelta(days=30)).isoformat()
+        future_date = (datetime.now(UTC) + timedelta(days=30)).isoformat()
         
         response = await async_client.post(
             "/api/events",
@@ -242,7 +243,7 @@ class TestEventCreation:
         - Returns 422 Unprocessable Entity
         - Error indicates starts_at must be in the future
         """
-        past_date = (datetime.utcnow() - timedelta(days=1)).isoformat()
+        past_date = (datetime.now(UTC) - timedelta(days=1)).isoformat()
         
         response = await async_client.post(
             "/api/events",
@@ -278,7 +279,7 @@ class TestEventCreation:
         - Returns 201 Created
         - ticket_price can be 0 (free events)
         """
-        future_date = (datetime.utcnow() + timedelta(days=30)).isoformat()
+        future_date = (datetime.now(UTC) + timedelta(days=30)).isoformat()
         
         response = await async_client.post(
             "/api/events",
@@ -312,7 +313,7 @@ class TestEventCreation:
         - Returns 201 Created
         - seats_available can be 0
         """
-        future_date = (datetime.utcnow() + timedelta(days=30)).isoformat()
+        future_date = (datetime.now(UTC) + timedelta(days=30)).isoformat()
         
         response = await async_client.post(
             "/api/events",

@@ -6,14 +6,13 @@ FastAPI application setup with health check endpoint.
 import os
 
 from fastapi import FastAPI, HTTPException
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-from fastapi.exceptions import RequestValidationError
-from pydantic import ValidationError
 
 from app.routers import auth_router
-from app.routers.events import router as events_router
 from app.routers.bookings import router as bookings_router
+from app.routers.events import router as events_router
 
 app = FastAPI(
     title="EventFlow API",

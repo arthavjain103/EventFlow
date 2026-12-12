@@ -17,7 +17,7 @@ jobs:
       - name: Install dependencies
         run: |
           cd backend
-          pip install ruff mypy
+          pip install ruff==0.17.7 mypy
       - name: Run linter
         run: |
           cd backend

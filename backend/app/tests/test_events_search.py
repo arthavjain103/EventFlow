@@ -3,9 +3,10 @@ Event Search Tests
 
 Tests for GET /api/events/search endpoint (public event search with filters).
 """
+from datetime import UTC, datetime, timedelta
+
 import pytest
 from httpx import AsyncClient
-from datetime import datetime, timedelta, timezone
 
 
 class TestEventSearch:
@@ -21,7 +22,7 @@ class TestEventSearch:
         - Case-insensitive
         - Partial match
         """
-        base_date = datetime.now(timezone.utc)
+        base_date = datetime.now(UTC)
         
         # Create events with different names
         await async_client.post(
@@ -72,7 +73,7 @@ class TestEventSearch:
         - Case-insensitive
         - Partial match
         """
-        base_date = datetime.now(timezone.utc)
+        base_date = datetime.now(UTC)
         
         await async_client.post(
             "/api/events",
@@ -119,7 +120,7 @@ class TestEventSearch:
         Expected behavior:
         - category parameter filters by exact category
         """
-        base_date = datetime.now(timezone.utc)
+        base_date = datetime.now(UTC)
         
         await async_client.post(
             "/api/events",
@@ -167,7 +168,7 @@ class TestEventSearch:
         - start_date and end_date filter by event start time
         - Range is inclusive
         """
-        base_date = datetime.now(timezone.utc)
+        base_date = datetime.now(UTC)
         
         event1_date = base_date + timedelta(days=10)
         event2_date = base_date + timedelta(days=20)
@@ -241,7 +242,7 @@ class TestEventSearch:
         - min_price and max_price filter by ticket_price
         - Range is inclusive
         """
-        base_date = datetime.now(timezone.utc)
+        base_date = datetime.now(UTC)
         
         await async_client.post(
             "/api/events",
@@ -307,7 +308,7 @@ class TestEventSearch:
         Expected behavior:
         - All filters are applied together (AND logic)
         """
-        base_date = datetime.now(timezone.utc)
+        base_date = datetime.now(UTC)
         
         await async_client.post(
             "/api/events",
@@ -404,7 +405,7 @@ class TestEventSearch:
         Expected behavior:
         - "CONCERT", "concert", "CoNcErT" all match
         """
-        base_date = datetime.now(timezone.utc)
+        base_date = datetime.now(UTC)
         
         await async_client.post(
             "/api/events",
@@ -446,7 +447,7 @@ class TestEventSearch:
         Expected behavior:
         - "GARDEN", "garden", "GaRdEn" all match
         """
-        base_date = datetime.now(timezone.utc)
+        base_date = datetime.now(UTC)
         
         await async_client.post(
             "/api/events",
