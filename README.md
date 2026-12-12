@@ -326,11 +326,7 @@ Browse-by-category section:
 | Landing page (hero, search, carousel) | `docs/screenshots/landing.png` | Added |
 | Magnetic carousel expanded | `docs/screenshots/landing-carousel.png` | Added |
 | Categories section | `docs/screenshots/landing-categories.png` | Added |
-| Explore events with filters | `docs/screenshots/explore-events.png` | To be added |
-| Event details + booking panel | `docs/screenshots/event-details.png` | To be added |
-| My Bookings | `docs/screenshots/my-bookings.png` | To be added |
-| Admin overview dashboard | `docs/screenshots/admin-overview.png` | To be added |
-| Admin event form | `docs/screenshots/admin-event-form.png` | To be added |
+
 
 ## 8. Test Report
 
