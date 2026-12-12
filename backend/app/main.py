@@ -3,13 +3,12 @@ EventFlow Backend - Main Application Entry Point
 
 FastAPI application setup with health check endpoint.
 """
-import os
-
 from fastapi import FastAPI, HTTPException
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
+from app.core.config import settings
 from app.routers import auth_router
 from app.routers.bookings import router as bookings_router
 from app.routers.events import router as events_router
@@ -21,13 +20,10 @@ app = FastAPI(
 )
 
 # Allow the SPA (Vite dev/preview servers) to call the API cross-origin.
-# Origins come from CORS_ORIGINS (comma-separated), matching .env.example.
+# Origins come from settings.CORS_ORIGINS (comma-separated, loaded from
+# the environment / .env by Settings), matching .env.example.
 _cors_origins = [
-    origin.strip()
-    for origin in os.getenv(
-        "CORS_ORIGINS", "http://localhost:5173,http://localhost:3000"
-    ).split(",")
-    if origin.strip()
+    origin.strip() for origin in settings.CORS_ORIGINS.split(",") if origin.strip()
 ]
 app.add_middleware(
     CORSMiddleware,
