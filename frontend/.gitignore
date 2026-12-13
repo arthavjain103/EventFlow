@@ -1,0 +1,5 @@
+# The repo-root .gitignore has an unanchored Python-template `lib/` rule
+# that also matches frontend/src/lib/. Re-include it so api.js/format.js
+# are tracked and present in the Vercel (Linux) build.
+!src/lib/
+!src/lib/**
