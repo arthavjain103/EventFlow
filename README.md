@@ -10,6 +10,18 @@ Customers can discover and book events, manage their bookings, and
 cancel before an event starts. Administrators manage the event
 catalogue and see every booking in the system.
 
+## 🌐 Live Deployment
+
+- **Frontend (Vercel):** https://frontend-olive-mu-48.vercel.app/
+- **Backend API (Render):** https://eventflow-backend-d6o3.onrender.com
+  ([health check](https://eventflow-backend-d6o3.onrender.com/health) ·
+  [Swagger docs](https://eventflow-backend-d6o3.onrender.com/docs))
+- **Database (Render PostgreSQL 18, Oregon):**
+  `postgresql+asyncpg://eventflow_e17v_user:••••@dpg-dcf1mtd6e07s73b8n6dg-a.oregon-postgres.render.com:5432/eventflow_e17v`
+  - Password omitted here for security (public repo) — the full
+    `DATABASE_URL` (with password) is set in the Render service's
+    environment variables.
+
 ---
 
 ## Table of Contents
