@@ -19,5 +19,7 @@ COPY . .
 # Expose port
 EXPOSE 8000
 
-# Run migrations and start server
+# Start server. Tables are created on startup if missing (see lifespan
+# in app/main.py) — alembic/001 assumes an existing events table, so it
+# must not be run blindly against a fresh database here.
 CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]

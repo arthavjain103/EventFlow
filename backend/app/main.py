@@ -3,21 +3,74 @@ EventFlow Backend - Main Application Entry Point
 
 FastAPI application setup with health check endpoint.
 """
+import logging
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI, HTTPException
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app.core.config import settings
+from app.core.database import engine
+from app.models import Base
 from app.routers import auth_router
 from app.routers.bookings import router as bookings_router
 from app.routers.events import router as events_router
 
+logger = logging.getLogger(__name__)
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    # Create tables if the database is fresh. Production startup runs no
+    # migrations (Dockerfile CMD is plain uvicorn, and alembic/001 assumes
+    # an existing events table), so a new Render Postgres would otherwise
+    # 500 on every DB-backed endpoint. create_all only creates missing
+    # tables, so this is a no-op for already-migrated databases. A
+    # database-connection failure is logged loudly (visible in Render
+    # logs) instead of crashing startup, so /health keeps reporting.
+    try:
+        async with engine.begin() as conn:
+            await conn.run_sync(Base.metadata.create_all)
+    except Exception:  # logged below; startup must continue
+        logger.exception(
+            "Database initialisation failed — check DATABASE_URL in the "
+            "host environment (Render dashboard → service → Environment)"
+        )
+    yield
+
+
 app = FastAPI(
     title="EventFlow API",
     description="Event ticket booking system",
-    version="0.1.0"
+    version="0.1.0",
+    lifespan=lifespan,
 )
+
+
+# Registered before CORSMiddleware so it sits *inside* CORS: unhandled
+# errors become the standard JSON envelope while CORS can still attach
+# Access-Control-Allow-Origin (Starlette's plain-text 500s bypass CORS,
+# which browsers report as a misleading network/CORS failure).
+@app.middleware("http")
+async def json_error_middleware(request, call_next):
+    try:
+        return await call_next(request)
+    except Exception:  # converted to the JSON 500 envelope below
+        logger.exception(
+            "Unhandled error on %s %s", request.method, request.url.path
+        )
+        return JSONResponse(
+            status_code=500,
+            content={
+                "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "Something went wrong on our side. Please try again in a moment.",
+                }
+            },
+        )
 
 # Allow the SPA (Vite dev/preview servers) to call the API cross-origin.
 # Origins come from settings.CORS_ORIGINS (comma-separated, loaded from

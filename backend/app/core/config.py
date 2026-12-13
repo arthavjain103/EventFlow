@@ -3,6 +3,7 @@ Application Configuration
 
 Environment variables and settings using Pydantic BaseSettings.
 """
+from pydantic import field_validator
 from pydantic_settings import BaseSettings
 
 
@@ -11,6 +12,19 @@ class Settings(BaseSettings):
     
     # Database
     DATABASE_URL: str = "postgresql+asyncpg://eventflow:eventflow_dev_password@127.0.0.1:5433/eventflow_db"
+
+    @field_validator("DATABASE_URL", mode="before")
+    @classmethod
+    def _normalize_database_url(cls, value: object) -> object:
+        # Render (and Heroku/Supabase) hand out URLs like
+        # postgresql://user:pass@host/db — without the +asyncpg driver
+        # SQLAlchemy's async engine cannot connect and every DB-backed
+        # endpoint 500s. Normalise the scheme to the asyncpg dialect.
+        if isinstance(value, str):
+            for prefix in ("postgresql://", "postgres://"):
+                if value.startswith(prefix):
+                    return "postgresql+asyncpg://" + value[len(prefix):]
+        return value
     
     # JWT
     JWT_SECRET_KEY: str = "your-secret-key-change-in-production"
