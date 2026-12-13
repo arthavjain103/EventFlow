@@ -321,6 +321,10 @@ Browse-by-category section:
 
 ![Browse by category](docs/screenshots/landing-categories.png)
 
+Demo Videos - 
+[text](https://drive.google.com/file/d/1u7aBjQUQ-W9ZmjsbzszcMVbkbMqBjcTN/view?usp=drive_link)
+[text](https://drive.google.com/file/d/1Ue732x9v81k2RDxggkzq3gxPkexRMawJ/view?usp=drive_link)
+
 | Screen | Path | Status |
 |---|---|---|
 | Landing page (hero, search, carousel) | `docs/screenshots/landing.png` | Added |
