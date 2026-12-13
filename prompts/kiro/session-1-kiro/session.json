@@ -1,0 +1,60 @@
+{
+  "schemaVersion": "1.0.0",
+  "dataModelVersion": 1,
+  "id": "sess_6a59339f-1183-4e0d-b896-e29437fe193c",
+  "title": "Project: EventFlow, an event ticket booking system",
+  "agentMode": "vibe",
+  "workspacePaths": [
+    "c:\\Users\\Arthav jain\\Downloads\\event_task"
+  ],
+  "rootPaths": [
+    "c:\\Users\\Arthav jain\\Downloads\\event_task"
+  ],
+  "createdAt": "2026-12-11T06:34:34.344Z",
+  "lastModifiedAt": "2026-12-11T10:44:37.996Z",
+  "modelId": "claude-sonnet-4.5",
+  "modelNamedBy": {
+    "modelId": "claude-sonnet-4.5",
+    "by": "client"
+  },
+  "autopilot": true,
+  "workflowLaunch": "when-asked",
+  "contextSnapshotModelDisplay": {
+    "modelId": "claude-sonnet-4.5",
+    "display": "Claude Sonnet 4.5"
+  },
+  "semanticReviewEnabled": true,
+  "disableAutoCompaction": false,
+  "ftaEnabled": false,
+  "workflowsEnabled": false,
+  "codeReviewEnabled": false,
+  "specPlanEnabled": false,
+  "specWorkflow": "quick",
+  "specSkipClarificationEnabled": true,
+  "memoryConfig": {
+    "mode": "disabled",
+    "reflection": false
+  },
+  "memoryConfigSource": "legacy",
+  "memoryToolProfile": "legacy",
+  "status": "idle",
+  "_meta": {
+    "kiro": {
+      "policyPreset": [
+        "edit-workspace"
+      ],
+      "shellType": "powershell",
+      "settings": {
+        "workflows": {
+          "enabled": false
+        },
+        "goal": {
+          "enabled": false
+        },
+        "codeReview": {
+          "enabled": false
+        }
+      }
+    }
+  }
+}
