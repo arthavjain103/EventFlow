@@ -11,6 +11,8 @@
  * Vite's dev/preview proxy forwards them to FastAPI on :8000.
  */
 
+const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
+
 const TOKEN_KEY = 'eventflow_token';
 export const AUTH_EXPIRED_EVENT = 'eventflow:auth-expired';
 
@@ -94,7 +96,7 @@ async function request(path, { method = 'GET', body, auth = true } = {}) {
 
   let response;
   try {
-    response = await fetch(path, {
+    response = await fetch(`${API_BASE}${path}`, {
       method,
       headers,
       body: body !== undefined ? JSON.stringify(body) : undefined,
